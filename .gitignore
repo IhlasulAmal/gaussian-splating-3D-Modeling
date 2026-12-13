@@ -1,0 +1,15 @@
+# Large binaries, datasets, and tools (exceed GitHub 100 MB limit)
+tools/
+data/
+target/
+*.ply
+*.splat
+*.ksplat
+*.sog
+*.db
+*.db-shm
+*.db-wal
+*.bin
+*.log
+.DS_Store
+Thumbs.db
