@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UGM GSP — 3DGS Pipeline Animation (Real Assets)</title>
+  <style>
+    :root {
+      --bg: #06101e;
+      --panel: rgba(11, 52, 98, 0.88);
+      --border: rgba(255, 212, 43, 0.35);
+      --accent: #FFD42B;
+      --text: #F8FAFC;
+      --muted: #CBD5E1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      pointer-events: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .link-btn {
+      text-decoration: none;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      pointer-events: auto;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .link-btn:hover { background: var(--accent); color: #071b33; }
+    .caption-box {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      text-align: center;
+      background: rgba(6, 16, 30, 0.82);
+      border: 1px solid rgba(255, 212, 43, 0.28);
+      backdrop-filter: blur(8px);
+      padding: 9px 18px;
+      min-width: min(580px, 92vw);
+      pointer-events: none;
+    }
+    .stage-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .stage-desc { font-size: 13px; color: var(--text); font-weight: 500; }
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      max-width: calc(100vw - 24px);
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .mode-bar {
+      display: none;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(6, 16, 30, 0.86);
+      border: 1px solid rgba(255, 212, 43, 0.3);
+    }
+    .mode-bar.visible { display: flex; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 7px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { color: var(--text); border-color: var(--accent); }
+    .btn.active {
+      background: var(--accent);
+      color: #071b33;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .progress-wrap {
+      width: min(560px, 88vw);
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <header class="hud-top">
+    <div class="card brand">
+      <span class="dot"></span>
+      <div>
+        <div class="title">UGM GSP // 3DGS PIPELINE (REAL ASSETS)</div>
+        <div class="sub">Foto Asli DJI Air 3S → Rekonstruksi 3D → Riwayat Cleaning .PLY → Web Viewer</div>
+      </div>
+    </div>
+    <a class="link-btn" href="./index.html">BUKA VIEWER 3D →</a>
+  </header>
+
+  <div class="caption-box">
+    <div id="stage-tag" class="stage-tag">TAHAP 1 / 4 — DRONE CAPTURE</div>
+    <div id="stage-desc" class="stage-desc">Drone DJI Air 3S terbang mengelilingi GSP UGM mengambil 451 foto asli.</div>
+  </div>
+
+  <aside class="hud-bottom">
+    <div id="mode-bar" class="mode-bar">
+      <button class="btn mode-btn active" data-mode="day">ORIGINAL</button>
+      <button class="btn mode-btn" data-mode="night">NIGHT</button>
+      <button class="btn mode-btn" data-mode="mono">MONOCHROME</button>
+      <button class="btn mode-btn" data-mode="snow">SNOW</button>
+    </div>
+    <div class="progress-wrap"><div id="progress-fill" class="progress-fill"></div></div>
+    <div class="bar">
+      <button id="btn-play" class="btn active">PAUSE</button>
+      <button class="btn step-btn active" data-step="0">1. DRONE</button>
+      <button class="btn step-btn" data-step="1">2. FOTO → 3D</button>
+      <button class="btn step-btn" data-step="2">3. CLEANING .PLY</button>
+      <button class="btn step-btn" data-step="3">4. WEB VIEWER</button>
+    </div>
+  </aside>
+
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const stageTagEl = document.getElementById('stage-tag');
+    const stageDescEl = document.getElementById('stage-desc');
+    const progressFillEl = document.getElementById('progress-fill');
+    const btnPlay = document.getElementById('btn-play');
+    const stepBtns = Array.from(document.querySelectorAll('.step-btn'));
+    const modeBar = document.getElementById('mode-bar');
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+
+    let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Load real assets from viewer/assets/demo/
+    function loadImg(src) {
+      const img = new Image();
+      img.src = src;
+      return img;
+    }
+    const droneImgs = Array.from({ length: 12 }, (_, i) =>
+      loadImg(`./assets/demo/drone_${String(i + 1).padStart(2, '0')}.jpg`)
+    );
+    const imgDirty = loadImg('./assets/demo/stage_dirty.jpg');
+    const imgCleanDay = loadImg('./assets/demo/stage_clean_day.jpg');
+    const imgNight = loadImg('./assets/demo/stage_night.jpg');
+    const imgSnow = loadImg('./assets/demo/stage_snow.jpg');
+
+    const STAGES = [
+      {
+        start: 0, dur: 5.8,
+        tag: 'TAHAP 1 / 4 — DRONE CAPTURE (451 FOTO ASLI DJI AIR 3S)',
+        desc: 'Drone terbang mengelilingi GSP UGM memotret gedung dari berbagai sudut.'
+      },
+      {
+        start: 5.8, dur: 5.6,
+        tag: 'TAHAP 2 / 4 — FOTO MASUK MEMBENTUK 3D (COLMAP + BRUSH)',
+        desc: 'Foto-foto asli digabungkan satu per satu menjadi model 3D Gaussian Splatting awal.'
+      },
+      {
+        start: 11.4, dur: 5.2,
+        tag: 'TAHAP 3 / 4 — RIWAYAT CLEANING FLOATERS → gsp_ugm_hq_box.ply',
+        desc: 'Floaters langit dibersihkan & dipotong siku 90° menjadi model HQ bersih (1,58 juta splats).'
+      },
+      {
+        start: 16.6, dur: 9.4,
+        tag: 'TAHAP 4 / 4 — WEB VIEWER INTERAKTIF (ORIGINAL / NIGHT / MONO / SNOW)',
+        desc: 'Hasil akhir dimuat ke Web Viewer dan bisa diubah ke tampilan Malam, Monokrom, atau Salju.'
+      }
+    ];
+    const TOTAL_DUR = 26.0;
+
+    let simTime = 0;
+    let isPlaying = true;
+    let manualViewerMode = null;
+    let lastTs = performance.now();
+
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      btnPlay.classList.toggle('active', isPlaying);
+    });
+
+    stepBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        manualViewerMode = null;
+        simTime = STAGES[Number(b.dataset.step)].start + 0.01;
+      });
+    });
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        manualViewerMode = b.dataset.mode;
+        if (simTime < STAGES[3].start) simTime = STAGES[3].start + 0.1;
+      });
+    });
+
+    const PHOTOS = Array.from({ length: 12 }, (_, i) => ({
+      img: droneImgs[i],
+      angle: (i / 12) * Math.PI * 2 - Math.PI / 2,
+      capturedAt: (i / 12) * 4.8 + 0.3,
+      flyStart: 5.8 + (i / 12) * 3.5,
+      frameNo: Math.round((i / 12) * 451) + 1
+    }));
+
+    function rand(seed) {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    const SPARKS = Array.from({ length: 85 }, (_, i) => ({
+      dx: (rand(i + 1) - 0.5) * 1.0,
+      dy: (rand(i + 2) - 0.5) * 0.72,
+      r: 1.5 + rand(i + 3) * 2.8,
+      t0: rand(i + 4) * 0.85,
+      col: i % 3 === 0 ? '#FFD42B' : (i % 3 === 1 ? '#60A5FA' : '#F8FAFC')
+    }));
+    const FLAKES = Array.from({ length: 110 }, (_, i) => ({
+      x: rand(i + 300), y: rand(i + 400), sp: 0.09 + rand(i + 500) * 0.14, r: 1.2 + rand(i + 600) * 2.2, ph: rand(i + 700) * 6.28
+    }));
+
+    function drawCoverCropped(img, x, y, w, h, cropTop = 0.12, cropBottom = 0.15) {
+      if (!img.complete || img.naturalWidth === 0) return;
+      const sx = 0;
+      const sy = img.naturalHeight * cropTop;
+      const sw = img.naturalWidth;
+      const sh = img.naturalHeight * (1 - cropTop - cropBottom);
+      const srcRatio = sw / sh;
+      const dstRatio = w / h;
+      let rx = sx, ry = sy, rw = sw, rh = sh;
+      if (srcRatio > dstRatio) {
+        rw = sh * dstRatio;
+        rx = sx + (sw - rw) * 0.5;
+      } else {
+        rh = sw / dstRatio;
+        ry = sy + (sh - rh) * 0.5;
+      }
+      ctx.drawImage(img, rx, ry, rw, rh, x, y, w, h);
+    }
+
+    function drawDrone(x, y, t, flash) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-22, -6); ctx.lineTo(22, 6);
+      ctx.moveTo(-22, 6); ctx.lineTo(22, -6);
+      ctx.stroke();
+
+      const spin = Math.sin(t * 42) * 8;
+      ctx.strokeStyle = '#FFD42B';
+      ctx.lineWidth = 2;
+      [[-22, -6], [22, 6], [-22, 6], [22, -6]].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.moveTo(rx - 8 + spin * 0.25, ry - 2);
+        ctx.lineTo(rx + 8 - spin * 0.25, ry - 2);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-10, -5, 20, 10, 4);
+      ctx.fill();
+
+      ctx.fillStyle = flash > 0.1 ? '#FFD42B' : '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 6, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (flash > 0.05) {
+        const g = ctx.createRadialGradient(0, 6, 1, 0, 6, 28 * flash);
+        g.addColorStop(0, `rgba(255, 232, 130, ${0.9 * flash})`);
+        g.addColorStop(1, 'rgba(255, 212, 43, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 6, 28 * flash, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawRealPhotoCard(img, x, y, w, h, alpha, label) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#091a30';
+      ctx.fillRect(x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4);
+      if (img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
+      }
+      ctx.strokeStyle = '#FFD42B';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4);
+      if (label) {
+        ctx.fillStyle = '#FFD42B';
+        ctx.font = '700 9px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y + h / 2 + 13);
+      }
+      ctx.restore();
+    }
+
+    function render(now) {
+      requestAnimationFrame(render);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (isPlaying) {
+        simTime = (simTime + dt) % TOTAL_DUR;
+        if (simTime < STAGES[3].start) manualViewerMode = null;
+      }
+
+      let stageIdx = 0;
+      for (let i = 0; i < STAGES.length; i++) {
+        if (simTime >= STAGES[i].start) stageIdx = i;
+      }
+      const st = STAGES[stageIdx];
+      const localT = (simTime - st.start) / st.dur;
+
+      stageTagEl.textContent = st.tag;
+      stageDescEl.textContent = st.desc;
+      progressFillEl.style.width = `${(simTime / TOTAL_DUR) * 100}%`;
+      stepBtns.forEach((b, i) => b.classList.toggle('active', i === stageIdx));
+      modeBar.classList.toggle('visible', stageIdx === 3);
+
+      let viewerMode = 'day';
+      if (stageIdx === 3) {
+        if (manualViewerMode) {
+          viewerMode = manualViewerMode;
+        } else if (localT < 0.24) {
+          viewerMode = 'day';
+        } else if (localT < 0.50) {
+          viewerMode = 'night';
+        } else if (localT < 0.74) {
+          viewerMode = 'mono';
+        } else {
+          viewerMode = 'snow';
+        }
+        modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === viewerMode));
+      }
+
+      // Clean dark backdrop
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.52, 60, W * 0.5, H * 0.52, Math.max(W, H) * 0.78);
+      bgGrad.addColorStop(0, '#0e2440');
+      bgGrad.addColorStop(1, '#040a14');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.5;
+      const cy = H * 0.53;
+      const frameW = Math.min(W * 0.68, 760);
+      const frameH = Math.min(H * 0.54, frameW * 0.56);
+      const fx = cx - frameW / 2;
+      const fy = cy - frameH / 2;
+
+      const orbitRx = Math.min(W * 0.36, 360);
+      const orbitRy = Math.min(H * 0.27, 175);
+
+      // --- STAGE 1: DRONE ORBITING REAL GSP & CAPTURING REAL PHOTOS ---
+      if (stageIdx === 0) {
+        // Center real aerial reference of GSP in circular viewport
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(orbitRx, orbitRy) * 0.66, 0, Math.PI * 2);
+        ctx.clip();
+        drawCoverCropped(droneImgs[0], cx - 180, cy - 130, 360, 260, 0, 0);
+        ctx.fillStyle = 'rgba(7, 22, 42, 0.22)';
+        ctx.fillRect(cx - 180, cy - 130, 360, 260);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(255, 212, 43, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(orbitRx, orbitRy) * 0.66, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Orbit path
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 212, 43, 0.32)';
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, orbitRx, orbitRy, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const droneAngle = localT * Math.PI * 2 - Math.PI / 2;
+        const dx = cx + Math.cos(droneAngle) * orbitRx;
+        const dy = cy + Math.sin(droneAngle) * orbitRy;
+
+        // Camera FOV cone
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 212, 43, 0.1)';
+        ctx.beginPath();
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(cx - 42, cy - 28);
+        ctx.lineTo(cx + 42, cy + 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Real captured drone thumbnails pinned on orbit
+        for (const ph of PHOTOS) {
+          if (simTime >= ph.capturedAt) {
+            const px = cx + Math.cos(ph.angle) * orbitRx;
+            const py = cy + Math.sin(ph.angle) * orbitRy;
+            drawRealPhotoCard(ph.img, px, py, 74, 42, 0.96, `#${ph.frameNo}`);
+          }
+        }
+
+        const flash = Math.max(0, 1 - ((simTime * 2.5) % 1) * 3.5);
+        drawDrone(dx, dy, simTime, flash);
+
+        ctx.fillStyle = '#FFD42B';
+        ctx.font = '700 12px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`FOTO ASLI TERTANGKAP: ${Math.min(451, Math.floor(localT * 451))} / 451`, cx, cy + orbitRy + 42);
+      }
+
+      // --- STAGE 2: REAL DRONE PHOTOS FLY INWARD -> FORM REAL 3DGS ---
+      if (stageIdx === 1) {
+        // Central 3D reconstruction frame gradually materializing real raw 3DGS (stage_dirty)
+        ctx.save();
+        ctx.fillStyle = '#050c17';
+        ctx.fillRect(fx, fy, frameW, frameH);
+        ctx.globalAlpha = Math.min(1, Math.max(0, (localT - 0.12) * 1.25));
+        drawCoverCropped(imgDirty, fx, fy, frameW, frameH, 0.10, 0.14);
+        ctx.restore();
+
+        // Glowing reconstruction sparks
+        for (const sp of SPARKS) {
+          const p = (localT - sp.t0) * 3.2;
+          if (p > 0 && p < 1) {
+            ctx.fillStyle = sp.col;
+            ctx.globalAlpha = Math.sin(p * Math.PI) * 0.85;
+            ctx.beginPath();
+            ctx.arc(cx + sp.dx * frameW * 0.85, cy + sp.dy * frameH * 0.85, sp.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = 'rgba(255, 212, 43, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(fx, fy, frameW, frameH);
+
+        // Real photos flying from orbit inward into the 3D frame
+        for (const ph of PHOTOS) {
+          const pT = (simTime - ph.flyStart) / 1.15;
+          if (pT < 0) {
+            const px = cx + Math.cos(ph.angle) * orbitRx;
+            const py = cy + Math.sin(ph.angle) * orbitRy;
+            drawRealPhotoCard(ph.img, px, py, 68, 38, 0.82, null);
+          } else if (pT <= 1) {
+            const ease = 1 - Math.pow(1 - pT, 3);
+            const sx = cx + Math.cos(ph.angle) * orbitRx;
+            const sy = cy + Math.sin(ph.angle) * orbitRy;
+            const px = sx + (cx - sx) * ease;
+            const py = sy + (cy - sy) * ease;
+            drawRealPhotoCard(ph.img, px, py, 68 * (1 - ease * 0.45), 38 * (1 - ease * 0.45), 1 - ease, null);
+          }
+        }
+
+        ctx.fillStyle = '#FFD42B';
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`TRAINING 3DGS (COLMAP + BRUSH): ${Math.min(30000, Math.floor(localT * 30000)).toLocaleString()} STEPS`, cx, fy + frameH + 22);
+      }
+
+      // --- STAGE 3: REAL BEFORE/AFTER CLEANING SWEEP -> .PLY ---
+      if (stageIdx === 2) {
+        const sweep = Math.min(1, Math.max(0, (localT - 0.08) / 0.72));
+        const splitX = fx + frameW * sweep;
+
+        // Right side: BEFORE (real raw model with floaters)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitX, fy, fx + frameW - splitX, frameH);
+        ctx.clip();
+        drawCoverCropped(imgDirty, fx, fy, frameW, frameH, 0.10, 0.14);
+        ctx.restore();
+
+        // Left side: AFTER (real cleaned HQ 90-deg box .ply)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(fx, fy, splitX - fx, frameH);
+        ctx.clip();
+        drawCoverCropped(imgCleanDay, fx, fy, frameW, frameH, 0.12, 0.16);
+        ctx.restore();
+
+        // Frame border
+        ctx.strokeStyle = '#FFD42B';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(fx, fy, frameW, frameH);
+
+        // Laser scanner wipe line
+        if (sweep > 0.01 && sweep < 0.99) {
+          const lg = ctx.createLinearGradient(splitX - 18, fy, splitX + 18, fy);
+          lg.addColorStop(0, 'rgba(255,212,43,0)');
+          lg.addColorStop(0.5, 'rgba(255,212,43,0.9)');
+          lg.addColorStop(1, 'rgba(255,212,43,0)');
+          ctx.fillStyle = lg;
+          ctx.fillRect(splitX - 18, fy, 36, frameH);
+        }
+
+        // Before / After badges
+        ctx.fillStyle = 'rgba(6, 16, 30, 0.85)';
+        ctx.fillRect(fx + 10, fy + 10, 178, 24);
+        ctx.fillStyle = '#FFD42B';
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('AFTER: gsp_ugm_hq_box.ply', fx + 18, fy + 25);
+
+        if (sweep < 0.82) {
+          ctx.fillStyle = 'rgba(6, 16, 30, 0.85)';
+          ctx.fillRect(fx + frameW - 184, fy + 10, 174, 24);
+          ctx.fillStyle = '#f87171';
+          ctx.textAlign = 'right';
+          ctx.fillText('BEFORE: RAW + FLOATERS', fx + frameW - 18, fy + 25);
+        }
+
+        ctx.fillStyle = '#FFD42B';
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('HASIL CLEANING: 1,581,352 SPLATS · KOTAK SIKU 90° · 355.9 MB', cx, fy + frameH + 22);
+      }
+
+      // --- STAGE 4: REAL WEB VIEWER MODES (ORIGINAL / NIGHT / MONO / SNOW) ---
+      if (stageIdx === 3) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(fx, fy, frameW, frameH);
+        ctx.clip();
+
+        if (viewerMode === 'day') {
+          drawCoverCropped(imgCleanDay, fx, fy, frameW, frameH, 0.12, 0.16);
+        } else if (viewerMode === 'night') {
+          drawCoverCropped(imgNight, fx, fy, frameW, frameH, 0.10, 0.16);
+        } else if (viewerMode === 'mono') {
+          ctx.filter = 'grayscale(100%) contrast(1.12)';
+          drawCoverCropped(imgCleanDay, fx, fy, frameW, frameH, 0.12, 0.16);
+          ctx.filter = 'none';
+        } else if (viewerMode === 'snow') {
+          drawCoverCropped(imgSnow, fx, fy, frameW, frameH, 0.10, 0.16);
+          // Extra live drifting snow particles inside viewer frame
+          for (const f of FLAKES) {
+            const px = fx + ((f.x + Math.sin(simTime * 0.9 + f.ph) * 0.03 + 1) % 1) * frameW;
+            const py = fy + ((f.y + simTime * f.sp) % 1) * frameH;
+            ctx.fillStyle = 'rgba(240, 248, 255, 0.8)';
+            ctx.beginPath();
+            ctx.arc(px, py, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = '#FFD42B';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(fx, fy, frameW, frameH);
+
+        // Mode indicator tag inside frame
+        const labelMap = {
+          day: 'MODE: ORIGINAL (SIANG)',
+          night: 'MODE: NIGHT (BINTANG + LAMPU DALAM GSP)',
+          mono: 'MODE: MONOCHROME',
+          snow: 'MODE: WINTER SNOW + NIGHT'
+        };
+        ctx.fillStyle = 'rgba(6, 16, 30, 0.85)';
+        ctx.fillRect(fx + 10, fy + 10, 275, 24);
+        ctx.fillStyle = '#FFD42B';
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(labelMap[viewerMode], fx + 18, fy + 25);
+      }
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
